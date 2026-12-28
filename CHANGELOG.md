@@ -1,5 +1,23 @@
 # Changelog
 
+## 5.9.0 — 2026-12-29
+
+### Added
+
+- **Grab text reads Bangla.** MicroApp now has its own text recognition for Bangla and English, also mixed on one
+  line. No Windows language pack is needed, and it runs on this PC only. It also straightens tilted, sideways and
+  upside-down pictures, reads columns one after the other, and evens out shadows in photos. Handwriting is not
+  read reliably.
+
+### Changed
+
+- **Much better English.** Code, settings windows and other small screen text come out with far fewer mistakes than
+  with Windows OCR, which often dropped signs such as `==` and `<=`.
+- **OCR Setting → Language** now offers *Automatic (Bangla + English)* (the default), *English* and *Bangla*, followed
+  by the Windows languages. If you had chosen a Windows language, it stays chosen. On a Windows set up for another
+  script (Arabic, Japanese, ...) *Automatic* keeps using Windows OCR.
+- The tray menu and the other hot keys keep working while text is being read.
+
 ## 5.8.0 — 2026-11-07
 
 ### Added

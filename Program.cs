@@ -835,7 +835,7 @@ namespace MicroApp
         /// <summary>
         /// Crosshair -> drag a region -> read it -> hand the text off per the OCR settings.
         /// </summary>
-        void RunOcrCapture()
+        async void RunOcrCapture()
         {
             if (_ocrBusy) return;
             _ocrBusy = true;
@@ -855,9 +855,10 @@ namespace MicroApp
                     {
                         var traySize = SystemInformation.SmallIconSize;
                         _notify.Icon = new System.Drawing.Icon(Properties.Resources.Typing, traySize.Width, traySize.Height);
-                        text = OcrService.Recognize(region,
-                                                    Properties.Settings.Default.OcrLanguage,
-                                                    Properties.Settings.Default.OcrKeepLines);
+                        string language = Properties.Settings.Default.OcrLanguage;
+                        bool lines = Properties.Settings.Default.OcrKeepLines;
+                        // a full page takes a few seconds; the tray and the other hot keys stay alive
+                        text = await System.Threading.Tasks.Task.Run(() => OcrService.Recognize(region, language, lines));
                     }
                     catch (Exception ex)
                     {

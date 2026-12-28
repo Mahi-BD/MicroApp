@@ -41,6 +41,15 @@ Invoke-WebRequest https://github.com/Mahi-BD/MicroApp/releases/download/models-1
 
 Without it the app still runs. Remove Background then falls back to the small built-in model.
 
+**Grab text's models.** Bangla and English recognition needs four models (73 MB). CI fetches them; for a local build
+run this once:
+
+```powershell
+./Setup/get-ocr-models.ps1 -Destination bin\Release\Models\ocr
+```
+
+Without them the app still runs, and Grab text falls back to Windows OCR.
+
 > Building `Release` **without** `/p:SkipCodeSigning=true` runs `sign.bat`, which expects a code signing
 > certificate. Skip signing unless you have one.
 

@@ -58,6 +58,11 @@ jobs:
           Copy-Item isnet-general-use.onnx "bin\$c\Models\" -Force
         }
 
+    # Grab text: Bangla and English models (73 MB, Apache-2.0), from their publishers at a fixed revision
+    - name: Bundle the text recognition models
+      shell: pwsh
+      run: ./Setup/get-ocr-models.ps1 -Destination bin\Debug\Models\ocr, bin\Release\Models\ocr
+
     - name: Upload Debug artifacts
       uses: actions/upload-artifact@v4
       with:

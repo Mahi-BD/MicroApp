@@ -164,7 +164,7 @@ namespace MicroApp
                 Location = new Point(16, 58),
                 Size = new Size(560, 52),
                 Text =
-                    "Windows OCR (Windows.Media.Ocr) - AutoItX - MouseKeyHook\r\n" +
+                    "PG-OCR - PP-OCRv6 - Windows OCR - AutoItX - MouseKeyHook\r\n" +
                     "Based on ClickPaste by Collective Software LLC, BSD 3-Clause."
             };
             _cardCredits.Controls.Add(_creditsText);

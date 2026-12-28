@@ -1,7 +1,7 @@
 # MicroApp — Help
 
 Everything MicroApp does, with every setting and the things that commonly go wrong.
-Version 5.8.0.
+Version 5.9.0.
 
 - [Getting started](#getting-started)
 - [Paste as keystrokes](#paste-as-keystrokes)
@@ -124,11 +124,15 @@ error dialog that won't let you select text.
 which is what you usually want when lifting a sentence out of a wrapped column (hyphenated line ends
 are rejoined).
 
-**Language** — the list shows the OCR packs Windows has installed. "Use my Windows languages" follows
-your Windows language order. To add a language: *Windows Settings → Time & language → Language & region
+**Language** — *Automatic (Bangla + English)* is the default and reads both, also mixed on one line. Pick
+*English* or *Bangla* if a capture holds only that language. Both are built into MicroApp and work offline.
+For any other language, choose one of the *Windows* entries: the list shows the OCR packs Windows has installed,
+and "Use my Windows languages" follows your Windows language order. To add a language: *Windows Settings → Time & language → Language & region
 → Add a language*, then check that its optional **Optical character recognition** feature is installed.
 
-Small selections are upscaled before recognition, so grabbing a short line of small text still works.
+Small selections are upscaled before recognition, so grabbing a short line of small text still works. Tilted,
+sideways and upside-down pictures are straightened first. Handwriting is not read reliably. Letters that look
+the same in many fonts (`I`, `l`, `1`, `|` and `O`, `0`) can still be mixed up, so check passwords and keys.
 
 ---
 
@@ -780,7 +784,7 @@ preview; they are the same formats the note toolbar's date buttons use.
 | Setting | Default |
 |---|---|
 | Capture hot key | `Ctrl + Shift + O` |
-| Language | Use my Windows languages |
+| Language | Automatic (Bangla + English) |
 | After capture | Copy it to the clipboard |
 | Keep the original line breaks | on |
 
@@ -966,7 +970,8 @@ The text may be too small or too low-contrast. Zoom in first, or select a tighte
 on a busy background is the usual failure case.
 
 **The language list is empty / OCR fails immediately.**
-Windows has no OCR language pack installed. Add one under *Time & language → Language & region*.
+The `Models\ocr` folder next to `MicroApp.exe` is missing, and Windows has no OCR language pack installed.
+Reinstall MicroApp, or add a language pack under *Time & language → Language & region*.
 
 **"Clipboard is busy."**
 Another app is holding the clipboard open. MicroApp retries for a moment, then tells you. Try again.

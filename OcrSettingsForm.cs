@@ -72,12 +72,19 @@ namespace MicroApp
         private void LoadLanguages()
         {
             languageBox.Items.Clear();
-            languageBox.Items.Add(new LanguageChoice(string.Empty, "Use my Windows languages"));
+            bool own = LocalOcr.IsAvailable;
+            if (own)
+            {
+                languageBox.Items.Add(new LanguageChoice(OcrService.Automatic, "Automatic (Bangla + English)"));
+                languageBox.Items.Add(new LanguageChoice(OcrService.English, "English"));
+                languageBox.Items.Add(new LanguageChoice(OcrService.Bangla, "Bangla"));
+            }
+            languageBox.Items.Add(new LanguageChoice(own ? OcrService.WindowsProfile : string.Empty, "Use my Windows languages"));
 
             var installed = OcrService.AvailableLanguages();
             foreach (var lang in installed)
             {
-                languageBox.Items.Add(new LanguageChoice(lang.Key, lang.Value));
+                languageBox.Items.Add(new LanguageChoice(lang.Key, own ? "Windows: " + lang.Value : lang.Value));
             }
 
             string saved = Properties.Settings.Default.OcrLanguage ?? string.Empty;
@@ -91,7 +98,9 @@ namespace MicroApp
                 }
             }
 
-            engineLabel.Text = installed.Count == 0
+            engineLabel.Text = own
+                ? "Bangla and English are built in. Nothing leaves this PC."
+                : installed.Count == 0
                 ? "No OCR language pack is installed. Add one in Windows Settings > Time & language."
                 : $"Windows OCR, {installed.Count} language pack" + (installed.Count == 1 ? "" : "s") + " installed.";
         }

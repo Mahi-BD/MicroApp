@@ -187,7 +187,7 @@ namespace MicroApp
             this.cardLanguage.Size = new Size(592, 120);
             this.cardLanguage.TabIndex = 2;
             this.cardLanguage.Title = "Language";
-            this.cardLanguage.Description = "Which recognizer Windows should use";
+            this.cardLanguage.Description = "The language of the text you capture";
             //
             // languageHost
             //

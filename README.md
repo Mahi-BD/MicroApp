@@ -14,7 +14,7 @@ A small Windows tray tool that does a handful of things well:
 - **Quick notes** — a hot key opens a fresh scratch-pad note that saves itself as you type, with spell check, **Bangla phonetic typing**, an **archive** for the ones you are done with, and an AI that fixes grammar or rewrites the note on request.
 - **Optionally, the same notes on every PC** — mirrored through a free database **you** own, set up by a wizard. Off until you turn it on.
 
-Everything runs offline. No account, no service, no telemetry. Text recognition uses the OCR engine built into Windows 10/11. The parts that can go online all live in Notes and are yours to enable: the AI buttons (Grammar, Ask AI, Bangla→English), which call the provider you configured with your own key when you click them; Bangla phonetic typing, which looks words up in the [string.bd](https://string.bd) dictionary with your own token; and note sync, which talks to a Firebase project created under your own Google account. There is no MicroApp server anywhere in that picture — nothing is hosted by this project, and your notes never pass through anyone else's account. The full privacy policy is in **[PRIVACY.md](PRIVACY.md)**.
+Everything runs offline. No account, no service, no telemetry. Text recognition runs on your PC: Bangla and English with models that ship with MicroApp, other languages with the OCR engine built into Windows 10/11. The parts that can go online all live in Notes and are yours to enable: the AI buttons (Grammar, Ask AI, Bangla→English), which call the provider you configured with your own key when you click them; Bangla phonetic typing, which looks words up in the [string.bd](https://string.bd) dictionary with your own token; and note sync, which talks to a Firebase project created under your own Google account. There is no MicroApp server anywhere in that picture — nothing is hosted by this project, and your notes never pass through anyone else's account. The full privacy policy is in **[PRIVACY.md](PRIVACY.md)**.
 
 ![Key Setting](docs/key-setting.png)
 
@@ -71,8 +71,9 @@ into the window you came from.
 
 ![OCR result](docs/ocr-result.png)
 
-Recognition uses `Windows.Media.Ocr`. Whatever OCR language packs Windows has installed appear in the
-language list — add more under *Windows Settings → Time & language → Language & region*.
+Bangla and English are read by MicroApp itself, also mixed on one line, with no language pack needed. Other
+languages use `Windows.Media.Ocr`: whatever OCR language packs Windows has installed appear in the language
+list — add more under *Windows Settings → Time & language → Language & region*.
 
 ### 3. Pick Text
 

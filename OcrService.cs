@@ -5,6 +5,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Text;
 using System.Threading.Tasks;
@@ -16,8 +17,9 @@ using Windows.Storage.Streams;
 namespace MicroApp
 {
     /// <summary>
-    /// Text recognition on top of the OCR engine built into Windows 10/11
-    /// (Windows.Media.Ocr). Fully offline; the available languages are whatever
+    /// Text recognition, fully offline. Bangla and English are read by MicroApp's own
+    /// engine (<see cref="LocalOcr"/>); every other language, and PCs where its models are
+    /// missing, by the engine built into Windows 10/11 (Windows.Media.Ocr) with whatever
     /// language packs the machine has installed.
     /// </summary>
     public static class OcrService
@@ -26,10 +28,17 @@ namespace MicroApp
         private const int MinimumWidthForAccuracy = 1000;
         private const int MaximumScale = 4;
 
+        // values of the OcrLanguage setting; anything else is a Windows language tag
+        public const string Automatic = "";
+        public const string English = "microapp-en";
+        public const string Bangla = "microapp-bn";
+        public const string WindowsProfile = "windows";
+
         public static bool IsAvailable
         {
             get
             {
+                if (LocalOcr.IsAvailable) return true;
                 try { return OcrEngine.AvailableRecognizerLanguages.Count > 0; }
                 catch (Exception) { return false; }
             }
@@ -62,8 +71,70 @@ namespace MicroApp
         {
             if (source == null) return string.Empty;
 
+            OcrScript script;
+            if (UseOwnEngine(languageTag, out script))
+            {
+                try
+                {
+                    List<string> lines = LocalOcr.Read(Grey(source), script).Split('\n').ToList();
+                    return Compose(keepLines ? lines : lines.Where(l => l.Length > 0).Select(l => l.Replace('\t', ' ')).ToList(), keepLines);
+                }
+                catch (Exception) when (script != OcrScript.Bangla && AvailableLanguages().Count > 0)
+                {
+                    // the engine cannot run here (Visual C++ runtime missing, out of memory): let Windows read it
+                }
+            }
+
             // WinRT calls are async; this runs off the UI thread so the wait can't deadlock
             return Task.Run(() => RecognizeAsync(source, languageTag, keepLines)).GetAwaiter().GetResult();
+        }
+
+        private static bool UseOwnEngine(string languageTag, out OcrScript script)
+        {
+            script = languageTag == English ? OcrScript.English : languageTag == Bangla ? OcrScript.Bangla : OcrScript.Auto;
+            if (!LocalOcr.IsAvailable) return false;
+            if (script != OcrScript.Auto) return true;
+            return string.IsNullOrEmpty(languageTag) && !WindowsReadsAnotherScript();
+        }
+
+        /// <summary>
+        /// True on, say, an Arabic or Japanese Windows with its OCR pack: there "Automatic"
+        /// stays with Windows, because MicroApp's engine knows Bangla and Latin letters only.
+        /// </summary>
+        private static bool WindowsReadsAnotherScript()
+        {
+            try
+            {
+                OcrEngine engine = OcrEngine.TryCreateFromUserProfileLanguages();
+                if (engine == null) return false;
+                string script = engine.RecognizerLanguage.Script;
+                return script != "Latn" && script != "Beng";
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private static OcrImage Grey(Bitmap source)
+        {
+            var o = new OcrImage(source.Width, source.Height);
+            BitmapData data = source.LockBits(new Rectangle(0, 0, o.W, o.H), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+            try
+            {
+                var row = new byte[o.W * 4];
+                for (int y = 0; y < o.H; y++)
+                {
+                    Marshal.Copy(new IntPtr(data.Scan0.ToInt64() + (long)y * data.Stride), row, 0, row.Length);
+                    for (int x = 0; x < o.W; x++)
+                        o.D[y * o.W + x] = (byte)((row[x * 4] * 114 + row[x * 4 + 1] * 587 + row[x * 4 + 2] * 299 + 500) / 1000);
+                }
+            }
+            finally
+            {
+                source.UnlockBits(data);
+            }
+            return o;
         }
 
         private static async Task<string> RecognizeAsync(Bitmap source, string languageTag, bool keepLines)
@@ -100,7 +171,9 @@ namespace MicroApp
 
         private static OcrEngine CreateEngine(string languageTag)
         {
-            if (!string.IsNullOrEmpty(languageTag))
+            if (languageTag == Bangla) languageTag = "bn";
+            else if (languageTag == English) languageTag = "en-US";
+            if (!string.IsNullOrEmpty(languageTag) && languageTag != WindowsProfile)
             {
                 try
                 {
@@ -149,7 +222,11 @@ namespace MicroApp
                 .Select(line => string.Join(" ", line.Words.Select(w => w.Text)))
                 .Where(text => text.Length > 0)
                 .ToList();
+            return Compose(lines, keepLines);
+        }
 
+        private static string Compose(List<string> lines, bool keepLines)
+        {
             if (lines.Count == 0) return string.Empty;
             if (keepLines) return string.Join("\r\n", lines);
 

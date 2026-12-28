@@ -27,8 +27,9 @@ All of the following is stored locally on your own PC and never leaves it:
 
 MicroApp reads your **clipboard** when you ask it to paste as keystrokes, and reads **screen pixels**
 when you ask it to capture, record, or run OCR. This data is processed in memory on your machine and
-is not stored or transmitted by MicroApp. Text recognition uses the OCR engine built into Windows 10
-and 11 — it runs locally and sends nothing anywhere.
+is not stored or transmitted by MicroApp. Text recognition uses models that ship
+with MicroApp (Bangla and English) or the OCR engine built into Windows 10 and 11 (other languages) — both run
+locally and send nothing anywhere.
 
 ## The optional features that use the internet
 

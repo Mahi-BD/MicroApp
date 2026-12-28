@@ -101,6 +101,10 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="OcrService.cs" />
+    <Compile Include="OcrImage.cs" />
+    <Compile Include="OcrReader.cs" />
+    <Compile Include="OcrLayout.cs" />
+    <Compile Include="LocalOcr.cs" />
     <Compile Include="OcrSettingsForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -207,6 +211,15 @@
     </Compile>
     <EmbeddedResource Include="Resources\u2netp.onnx">
       <LogicalName>MicroApp.u2netp.onnx</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\ocr-bangla.txt">
+      <LogicalName>MicroApp.ocr-bangla.txt</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\ocr-latin.txt">
+      <LogicalName>MicroApp.ocr-latin.txt</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\ocr-ppocrv6.txt">
+      <LogicalName>MicroApp.ocr-ppocrv6.txt</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="SettingsForm.resx">
       <DependentUpon>SettingsForm.cs</DependentUpon>
